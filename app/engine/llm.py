@@ -158,7 +158,7 @@ async def call_llm_json(prompt: str, provider: Optional[str] = None, api_key: Op
     """
     chosen = provider or settings.default_llm_provider
     attempts = [chosen]
-    for fallback in ("openai_compatible", "claude_cli", "thor_ollama", "ollama"):
+    for fallback in ("claude_cli", "thor_ollama", "ollama"):
         if fallback not in attempts:
             attempts.append(fallback)
 

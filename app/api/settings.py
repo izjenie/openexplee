@@ -96,6 +96,8 @@ async def get_settings():
         "anthropic_api_key": mask_key(settings.anthropic_api_key),
         "groq_api_key": mask_key(settings.groq_api_key),
         "ollama_base_url": settings.ollama_base_url,
+        "openai_compat_base_url": settings.openai_compat_base_url,
+        "openai_compat_api_key": mask_key(settings.openai_compat_api_key),
         "thor_ollama_url": settings.thor_ollama_url,
         "thor_ollama_model": settings.thor_ollama_model,
         "thor_cdp_url": settings.thor_cdp_url,

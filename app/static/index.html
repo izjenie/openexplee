@@ -747,6 +747,7 @@
             <select id="settings-provider"
               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
               <option value="claude_cli">Claude Code Subscription (Local CLI — $0 Token Cost)</option>
+              <option value="openai_compatible">OpenAI-Compatible Gateway (OpenRouter-style, custom base URL)</option>
               <option value="thor_ollama">Thor GPU Ollama (100.114.48.60:11434 — $0 Token Cost)</option>
               <option value="gemini">Google Gemini (API Key)</option>
               <option value="openai">OpenAI (GPT-4o Mini / GPT-4o)</option>
@@ -756,23 +757,44 @@
             </select>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">AI Provider Base URL
+                (OpenAI-compatible)</label>
+              <input type="text" id="url-openai-compat" placeholder="https://your-gateway.example.com"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+            </div>
+            <div>
+              <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">AI Provider Model</label>
+              <input type="text" id="model-default" placeholder="provider/model-name"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">AI Provider API Key
+              (OpenAI-compatible gateway)</label>
+            <input type="password" id="key-openai-compat" placeholder="Leave blank to keep saved key"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+          </div>
+
           <div>
             <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Cal.com Booking URL (Included in
               Outreach CTAs)</label>
-            <input type="url" id="url-booking" value="https://cal.viktron.ai/vikash/15min"
+            <input type="url" id="url-booking" placeholder="https://cal.example.com/you/15min"
               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Thor Ollama Base URL</label>
-              <input type="text" id="url-thor-ollama" value="http://100.114.48.60:11434"
+              <input type="text" id="url-thor-ollama" value="http://localhost:11434"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
             </div>
             <div>
               <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Thor Kernel Browser (CDP
                 URL)</label>
-              <input type="text" id="url-thor-cdp" value="http://100.114.48.60:9222"
+              <input type="text" id="url-thor-cdp" value="http://localhost:9222"
                 class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
             </div>
           </div>
@@ -1600,8 +1622,11 @@
       const data = await res.json();
       document.getElementById('settings-provider').value = data.default_llm_provider || 'claude_cli';
       if (data.booking_url) document.getElementById('url-booking').value = data.booking_url;
+      if (data.openai_compat_base_url) document.getElementById('url-openai-compat').value = data.openai_compat_base_url;
+      if (data.default_llm_model) document.getElementById('model-default').value = data.default_llm_model;
       if (data.thor_ollama_url) document.getElementById('url-thor-ollama').value = data.thor_ollama_url;
       if (data.thor_cdp_url) document.getElementById('url-thor-cdp').value = data.thor_cdp_url;
+      if (data.openai_compat_api_key) document.getElementById('key-openai-compat').placeholder = data.openai_compat_api_key;
       if (data.gemini_api_key) document.getElementById('key-gemini').placeholder = data.gemini_api_key;
       if (data.openai_api_key) document.getElementById('key-openai').placeholder = data.openai_api_key;
       if (data.anthropic_api_key) document.getElementById('key-anthropic').placeholder = data.anthropic_api_key;
@@ -1613,6 +1638,8 @@
       e.preventDefault();
       const payload = {
         default_llm_provider: document.getElementById('settings-provider').value,
+        default_llm_model: document.getElementById('model-default').value || null,
+        openai_compat_base_url: document.getElementById('url-openai-compat').value || null,
         booking_url: document.getElementById('url-booking').value || null,
         thor_ollama_url: document.getElementById('url-thor-ollama').value || null,
         thor_cdp_url: document.getElementById('url-thor-cdp').value || null,
@@ -1622,6 +1649,9 @@
         ollama_base_url: document.getElementById('url-ollama').value || 'http://localhost:11434',
         serper_api_key: document.getElementById('key-serper').value || null
       };
+      // A blank key field means "keep the saved key"; only send it when the user typed one.
+      const compatKey = document.getElementById('key-openai-compat').value;
+      if (compatKey) payload.openai_compat_api_key = compatKey;
 
       const res = await fetch('/api/settings', {
         method: 'POST',
