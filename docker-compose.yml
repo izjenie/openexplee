@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   openexplee:
     build: .
@@ -16,7 +14,11 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GROQ_API_KEY=${GROQ_API_KEY}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OPENAI_COMPAT_BASE_URL=${OPENAI_COMPAT_BASE_URL}
+      - OPENAI_COMPAT_API_KEY=${OPENAI_COMPAT_API_KEY}
       - SERPER_API_KEY=${SERPER_API_KEY}
+      - PROTECTED_PRIMARY_DOMAINS=${PROTECTED_PRIMARY_DOMAINS}
+      - BOOKING_URL=${BOOKING_URL}
     volumes:
       - openexplee_data:/app/data
     restart: unless-stopped

@@ -11,10 +11,10 @@ class Settings(BaseSettings):
     port: int = 8000
     database_path: str = "data/openexplee.db"
 
-    # LLM Settings (Defaults to Thor GPU Ollama + fallback to Claude CLI)
+    # LLM Settings
     default_llm_provider: str = Field(
-        default="thor_ollama",
-        description="thor_ollama | claude_cli | gemini | openai | anthropic | groq | ollama",
+        default="openai_compatible",
+        description="openai_compatible | thor_ollama | claude_cli | gemini | openai | anthropic | groq | ollama",
     )
     default_llm_model: str = "gemini-2.5-flash"
     gemini_api_key: Optional[str] = None
@@ -22,10 +22,13 @@ class Settings(BaseSettings):
     anthropic_api_key: Optional[str] = None
     groq_api_key: Optional[str] = None
     ollama_base_url: str = "http://localhost:11434"
-    thor_ollama_url: str = "http://100.114.48.60:11434"
+    # Any OpenAI-compatible endpoint (OpenRouter-style, LiteLLM, vLLM, hosted gateways)
+    openai_compat_base_url: str = ""
+    openai_compat_api_key: Optional[str] = None
+    thor_ollama_url: str = "http://localhost:11434"
     # Scored 40/43 against Claude Opus on logged people-extraction calls (2026-11-26); llama3.2:3b scored 32/43.
     thor_ollama_model: str = "qwen3.8:27b-q4_K_M"
-    thor_cdp_url: str = "http://100.114.48.60:9222"
+    thor_cdp_url: str = "http://localhost:9222"
 
     # Obscura Rust Headless Browser Settings (Anti-bot stealth & lightweight CDP)
     obscura_bin_path: str = "bin/obscura"
@@ -34,13 +37,13 @@ class Settings(BaseSettings):
     obscura_cdp_url: str = "http://127.0.0.1:9222"
 
     # Booking Link (Self-Hosted Cal.com on VPS)
-    booking_url: str = "https://cal.viktron.ai/vikash/15min"
+    booking_url: str = ""
 
     # Search & Enrichment
     serper_api_key: Optional[str] = None
 
     # Sending & Deliverability Safeguards
-    protected_primary_domains: str = "viktron.ai"
+    protected_primary_domains: str = ""
     max_daily_sends_per_inbox: int = 35
     min_delay_seconds: int = 120
     max_delay_seconds: int = 300
@@ -48,7 +51,7 @@ class Settings(BaseSettings):
     max_bounce_rate: float = 0.05
     # Sellbird finds prospects; this app sends. The do-not-email lists sync on every tick.
     # Prospects are imported only when a campaign id is set here.
-    sellbird_db_path: str = "~/IdeaProjects/harvey/data/sellbird.db"
+    sellbird_db_path: str = "~/openexplee-data/sellbird.db"
     sellbird_campaign_id: int = 0
     # Compliance footer, added under every cold email and follow-up (CAN-SPAM)
     opt_out_line: str = 'Not interested? Reply "no thanks" and I won\'t email again.'

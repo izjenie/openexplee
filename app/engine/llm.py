@@ -158,14 +158,22 @@ async def call_llm_json(prompt: str, provider: Optional[str] = None, api_key: Op
     """
     chosen = provider or settings.default_llm_provider
     attempts = [chosen]
-    for fallback in ("claude_cli", "thor_ollama", "ollama"):
+    for fallback in ("openai_compatible", "claude_cli", "thor_ollama", "ollama"):
         if fallback not in attempts:
             attempts.append(fallback)
 
     for prov in attempts:
         raw_text: Optional[str] = None
         try:
-            if prov == "claude_cli":
+            if prov == "openai_compatible" and (api_key or settings.openai_compat_api_key) and settings.openai_compat_base_url:
+                raw_text = await _call_openai_compatible(
+                    settings.openai_compat_base_url,
+                    settings.default_llm_model,
+                    prompt,
+                    api_key or settings.openai_compat_api_key,
+                    json_mode=True,
+                )
+            elif prov == "claude_cli":
                 raw_text = await _call_claude_cli(prompt)
             elif prov == "thor_ollama":
                 raw_text = await _call_openai_compatible(

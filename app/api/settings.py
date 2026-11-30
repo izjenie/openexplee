@@ -14,6 +14,8 @@ PERSISTED_FIELDS = (
     "anthropic_api_key",
     "groq_api_key",
     "ollama_base_url",
+    "openai_compat_base_url",
+    "openai_compat_api_key",
     "thor_ollama_url",
     "thor_ollama_model",
     "thor_cdp_url",
@@ -45,6 +47,8 @@ class SettingsUpdate(BaseModel):
     anthropic_api_key: Optional[str] = None
     groq_api_key: Optional[str] = None
     ollama_base_url: Optional[str] = None
+    openai_compat_base_url: Optional[str] = None
+    openai_compat_api_key: Optional[str] = None
     thor_ollama_url: Optional[str] = None
     thor_ollama_model: Optional[str] = None
     thor_cdp_url: Optional[str] = None
